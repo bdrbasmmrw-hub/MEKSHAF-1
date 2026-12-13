@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MEKSHAF - كاشف الاحتيال الرقمي في مصر: فحص الرسائل والروابط على جهازك بدون إرسال أي بيانات">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4l22 8v18c0 14-9 25-22 30C19 55 10 44 10 30V12z' fill='%232563eb'/%3E%3Cpath d='M22 32l7 7 13-14' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <title>MEKSHAF - كاشف الاحتيال الرقمي</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l22 8v18c0 14-9 25-22 30C19 55 10 44 10 30V12z" fill="#2563eb"/><path d="M22 32l7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+            <h1>MEKSHAF</h1>
+            <p data-i18n="tagline">كاشف الاحتيال الرقمي في مصر</p>
+        </div>
+    </div>
+    <div class="row tight">
+        <button type="button" id="installBtn" class="btn small primary" data-action="install-pwa" hidden data-i18n="btn_install">تثبيت التطبيق</button>
+        <button type="button" id="themeBtn" class="btn ghost" data-action="theme" aria-label="Theme">☾</button>
+        <button type="button" id="langBtn" class="btn ghost" data-action="lang">English</button>
+    </div>
+</header>
+
+<nav class="tabs" role="tablist">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-action="tab" data-tab="scan" data-i18n="tab_scan">فحص رسالة أو رابط</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="sim" data-i18n="tab_sim">محاكي النصب الحي</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="social" data-i18n="tab_social">فحص صفحة سوشيال</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="report" data-i18n="tab_report">مساعدة وبلاغ</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="quiz" data-i18n="tab_quiz">اختبر نفسك</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="eval" data-i18n="tab_eval">تقييم الدقة</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-action="tab" data-tab="about" data-i18n="tab_about">عن المشروع</button>
+</nav>
+
+<main>
+
+    <!-- ================= الفحص ================= -->
+    <section id="tab-scan" class="panel active" role="tabpanel">
+        <div class="card">
+            <label for="inputText" class="label" data-i18n="scan_label">الصق الرسالة أو الرابط المشبوه</label>
+            <div class="examples">
+                <span class="muted" data-i18n="ex_label">جرّب مثال:</span>
+                <button type="button" class="btn small" data-action="example" data-ex="prize" data-i18n="ex_prize">جائزة</button>
+                <button type="button" class="btn small" data-action="example" data-ex="bank" data-i18n="ex_bank">بنك</button>
+                <button type="button" class="btn small" data-action="example" data-ex="link" data-i18n="ex_link">رابط مخادع</button>
+                <button type="button" class="btn small" data-action="example" data-ex="safe" data-i18n="ex_safe">رسالة عادية</button>
+            </div>
+            <textarea id="inputText" dir="auto" maxlength="3000" spellcheck="false" rows="5" data-i18n-ph="ph_input" placeholder="الصق النص أو الرابط هنا…"></textarea>
+            <div class="row between">
+                <span class="muted"><bdi id="charCount">0</bdi> / 3000</span>
+                <span class="row tight">
+                    <button type="button" class="btn small" data-action="paste" data-i18n="btn_paste">لصق من الحافظة</button>
+                    <button type="button" class="btn small" data-action="clear" data-i18n="btn_clear">مسح</button>
+                </span>
+            </div>
+            <p id="emptyHint" class="muted hint" data-i18n="hint_live">النتيجة بتظهر تلقائياً أثناء الكتابة. الفحص كله على جهازك ومفيش حاجة بتتبعت لأي مكان.</p>
+        </div>
+
+        <div id="result" class="card result" hidden aria-live="polite">
+            <div class="verdict">
+                <div class="score"><span id="scoreNum">0</span></div>
+                <div class="verdict-text">
+                    <h2 id="verdictTitle"></h2>
+                    <div class="meter"><div id="meterFill" class="meter-fill"></div></div>
+                    <span id="scorePct" class="muted"></span>
+                </div>
+            </div>
+
+            <div id="topReasonBox" class="top-reason" hidden></div>
+
+            <div id="catBox" class="cat" hidden>
+                <span id="catChip" class="cat-chip"></span>
+                <p id="catAdv" class="muted"></p>
+            </div>
+
+            <h3 data-i18n="r_text">النص بعد التحليل</h3>
+            <div id="highlighted" class="highlighted" dir="auto"></div>
+            <div class="legend-row">
+                <span><mark class="m-kw">&nbsp;&nbsp;</mark> <span data-i18n="legend_kw">عبارة مشبوهة</span></span>
+                <span><mark class="m-url">&nbsp;&nbsp;</mark> <span data-i18n="legend_url">رابط</span></span>
+                <span><mark class="m-phone">&nbsp;&nbsp;</mark> <span data-i18n="legend_phone">رقم</span></span>
+            </div>
+
+            <h3 data-i18n="r_why">ليه النتيجة دي؟</h3>
+            <ul id="signals" class="signals"></ul>
+
+            <div id="linksBox" hidden>
+                <h3 data-i18n="r_links">فحص الروابط (X-Ray)</h3>
+                <div id="xray"></div>
+            </div>
+
+            <div id="phonesBox" hidden>
+                <h3 data-i18n="r_phones">أرقام الهواتف</h3>
+                <div id="phones"></div>
+            </div>
+
+            <h3 data-i18n="r_do">اعمل إيه دلوقتي؟</h3>
+            <ul id="actions" class="list"></ul>
+
+            <div class="two save-ref-box">
+                <div>
+                    <label for="saveNoteInput" class="label" data-i18n="save_note_lbl">ملاحظة مرجعية قصيرة (اختياري)</label>
+                    <input type="text" id="saveNoteInput" maxlength="70" data-i18n-ph="save_note_ph" placeholder="مثال: رسالة من رقم صاحب الشقة أو إشعار بنك حقيقي">
+                </div>
+                <div>
+                    <label for="saveTagSelect" class="label" data-i18n="save_tag_lbl">تصنيفك الشخصي</label>
+                    <select id="saveTagSelect">
+                        <option value="auto" data-i18n="save_tag_auto">حسب نتيجة المحرك</option>
+                        <option value="ref_safe" data-i18n="save_tag_safe">مرجع آمن ★</option>
+                        <option value="ref_scam" data-i18n="save_tag_scam">مرجع نصب ★</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <button type="button" class="btn" data-action="share-summary" data-i18n="btn_share">مشاركة التحذير</button>
+                <button type="button" class="btn" data-action="copy-summary" data-i18n="btn_copy">نسخ الملخص</button>
+                <button type="button" class="btn" data-action="save-hist" data-i18n="btn_save_hist">حفظ في السجل</button>
+                <button type="button" class="btn primary" data-action="to-report" data-i18n="btn_to_report">تجهيز بلاغ</button>
+            </div>
+        </div>
+
+        <div class="card" id="histCard">
+            <div class="row between tight-top">
+                <h2 data-i18n="hist_title">آخر فحوصاتك</h2>
+                <button type="button" class="btn small" data-action="clear-hist" data-i18n="btn_clear_hist">مسح السجل</button>
+            </div>
+            <p id="histStats" class="muted"></p>
+            <ul id="histList" class="hist"></ul>
+            <p class="muted" data-i18n="hist_note">السجل محفوظ على جهازك بس.</p>
+        </div>
+    </section>
+
+    <!-- ================= محاكي النصب الحي ================= -->
+    <section id="tab-sim" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="sim_title">محاكي رسائل النصب الحية</h2>
+            <p class="muted" data-i18n="sim_intro">اختار سيناريو وشوف خطوة بخطوة إزاي النصاب بيستدرج الضحية وبيخفي الحيلة.</p>
+            <div id="simScenarios" class="examples"></div>
+            <div id="simStage" class="sim-stage"></div>
+            <div class="row">
+                <button type="button" id="simStepBtn" class="btn primary" data-action="sim-step" data-i18n="btn_sim_step">الخطوة التالية</button>
+                <button type="button" class="btn" data-action="sim-reset" data-i18n="btn_sim_reset">إعادة المحاكاة</button>
+                <button type="button" class="btn" data-action="sim-to-scan" data-i18n="btn_sim_scan">افحص الرسالة في المحرك</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= السوشيال ================= -->
+    <section id="tab-social" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="soc_title">فحص صفحة سوشيال ميديا</h2>
+            <p class="muted" data-i18n="soc_intro">الصق رابط الصفحة أو الحساب، و/أو نص منشور مشبوه.</p>
+            <label for="socialUrl" class="label" data-i18n="soc_url">رابط الصفحة / الحساب</label>
+            <input type="text" id="socialUrl" dir="ltr" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://facebook.com/...">
+            <label for="socialBio" class="label" data-i18n="soc_bio_lbl">نص المنشور أو البايو (اختياري)</label>
+            <textarea id="socialBio" dir="auto" rows="3" maxlength="1500"></textarea>
+            <div class="row"><button type="button" class="btn primary" data-action="social" data-i18n="btn_soc">افحص</button></div>
+            <div id="socialResult" class="card inner" hidden></div>
+        </div>
+    </section>
+
+    <!-- ================= البلاغ والطوارئ ================= -->
+    <section id="tab-report" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="help_title">حصلت معايا مشكلة بالفعل؟</h2>
+            <p class="muted" data-i18n="help_intro">اختار اللي حصل وهتاخد خطة تصرف مرتبة حسب الأولوية.</p>
+            <div id="helpItems" class="checks"></div>
+            <div class="row"><button type="button" class="btn primary" data-action="help-plan" data-i18n="btn_help">اعرض خطة التصرف</button></div>
+            <div id="helpPlan" hidden></div>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="rep_em_title">أرقام الطوارئ والشكاوى</h2>
+            <div class="grid4">
+                <div class="num-card"><b>108</b><span data-i18n="rep_108">مباحث الإنترنت</span></div>
+                <div class="num-card"><b>19588</b><span data-i18n="rep_19588">جهاز حماية المستهلك: الإعلانات المضللة والنصب في التسوق الإلكتروني</span></div>
+                <div class="num-card"><b>155</b><span data-i18n="rep_155">الجهاز القومي لتنظيم الاتصالات: شكاوى المحمول والإنترنت</span></div>
+                <div class="num-card"><b>16777</b><span data-i18n="rep_16777">البنك المركزي: شكاوى البنوك والمحافظ وخدمات الدفع (بعد مراجعة البنك أولاً)</span></div>
+            </div>
+            <p class="note" data-i18n="rep_tip">لو حوّلت فلوس: كلّم البنك أو المحفظة فوراً، ولا تمسح الرسائل ولا لقطات الشاشة لأنها أدلة قانونية.</p>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="rep_gen_title">مولّد محضر البلاغ</h2>
+            <div class="two">
+                <div>
+                    <label for="repPhone" class="label" data-i18n="rep_phone_lbl">رقم أو حساب النصاب (اختياري)</label>
+                    <input type="text" id="repPhone" dir="ltr" inputmode="tel" maxlength="30" autocomplete="off">
+                </div>
+                <div>
+                    <label for="repAmount" class="label" data-i18n="rep_amount_lbl">المبلغ المفقود (اختياري)</label>
+                    <input type="text" id="repAmount" maxlength="40" autocomplete="off">
+                </div>
+            </div>
+            <div class="row">
+                <button type="button" class="btn primary" data-action="gen-report" data-i18n="btn_gen">إنشاء ونسخ</button>
+                <button type="button" id="copyReportBtn" class="btn" data-action="copy-report" hidden data-i18n="btn_copy_report">نسخ مرة تانية</button>
+                <button type="button" id="dlReportBtn" class="btn" data-action="dl-report" hidden data-i18n="btn_dl_report">تنزيل .txt</button>
+            </div>
+            <textarea id="repOut" rows="12" readonly hidden dir="rtl"></textarea>
+            <p class="muted" data-i18n="rep_ar_note">المحضر الرسمي بيتكتب بالعربي، زي ما بيتقدم للجهات.</p>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="bl_title">قائمتك السوداء</h2>
+            <div class="row">
+                <input type="text" id="blInput" dir="ltr" inputmode="tel" maxlength="20" autocomplete="off" placeholder="01012345678" class="grow">
+                <button type="button" class="btn" data-action="add-block" data-i18n="bl_add">إضافة</button>
+            </div>
+            <div id="blacklist" class="chips"></div>
+            <p class="muted" data-i18n="bl_note">محفوظة على المتصفح ده بس. أي رسالة فيها رقم من القائمة بترفع درجة الخطر.</p>
+        </div>
+    </section>
+
+    <!-- ================= اختبر نفسك ================= -->
+    <section id="tab-quiz" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="quiz_title">تقدر تكشف النصب؟</h2>
+            <p class="muted" data-i18n="quiz_intro">اقرأ 10 رسائل وقرر إنها نصب ولا سليمة، وبعدها شوف المحرك قال إيه وليه.</p>
+            <div id="quizBox"></div>
+        </div>
+    </section>
+
+    <!-- ================= التقييم ================= -->
+    <section id="tab-eval" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="ev_title">الدقة المقاسة</h2>
+            <p class="muted" data-i18n="ev_intro">المحرك متجرّب على مجموعة رسائل احتيال وسليمة معروفة النتيجة. القائمة السوداء مقفولة عشان نقيس تحليل المحتوى نفسه.</p>
+
+            <div class="two">
+                <div>
+                    <label for="evSet" class="label" data-i18n="ev_set">قياس على</label>
+                    <select id="evSet">
+                        <option value="test" data-i18n="ev_set_test">مجموعة الاختبار المنفصلة (40)</option>
+                        <option value="dev2" data-i18n="ev_set_dev2">مجموعة التطوير 2 (32)</option>
+                        <option value="dev" data-i18n="ev_set_dev">مجموعة التطوير 1 (60)</option>
+                        <option value="all" data-i18n="ev_set_all">الكل (132)</option>
+                        <option value="custom" hidden data-i18n="ev_set_custom">بياناتك</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="thr" class="label"><span data-i18n="ev_thr">عتبة القرار (احتيال لو الدرجة ≥)</span>: <b id="thrVal">30</b></label>
+                    <input type="range" id="thr" min="5" max="95" step="5" value="30">
+                </div>
+            </div>
+            <p id="evSize" class="muted"></p>
+
+            <div id="evMetrics" class="metrics"></div>
+
+            <h3 data-i18n="ev_matrix">مصفوفة الالتباس</h3>
+            <div id="evMatrix" class="matrix" dir="ltr"></div>
+
+            <h3 data-i18n="ev_chart">Precision / Recall / F1 مقابل العتبة</h3>
+            <div id="evChart"></div>
+
+            <h3 data-i18n="ev_errors">الرسائل اللي اتصنّفت غلط</h3>
+            <ul id="evErrors" class="err-list"></ul>
+
+            <p class="note" data-i18n="ev_limits">قراءة أمينة: القواعد اتظبطت على مجموعتي التطوير فبتطلع درجاتهم عالية. مجموعة الاختبار اتكتبت بعد تجميد القواعد واتقاست مرة واحدة، ودرجتها هي التقدير الواقعي. كل المجموعات كتبها فريق المشروع، فالخطوة الجاية رسائل حقيقية مجهولة الهوية (تقدر تقيس على ملفك من الكارت اللي تحت).</p>
+        </div>
+
+        <div class="card">
+            <h2 data-i18n="csv_title">حلّل رسائلك بنفسك</h2>
+            <p class="muted" data-i18n="csv_intro">ارفع أو الصق رسائل: رسالة في كل سطر، أو ملف CSV بعمودين text,label (label: 1 نصب، 0 سليمة). لو فيه تصنيف هتاخد أرقام الدقة كمان.</p>
+            <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
+            <textarea id="csvText" rows="5" dir="auto" data-i18n-ph="csv_ph" placeholder="رسالة في كل سطر، أو CSV: text,label"></textarea>
+            <div class="row">
+                <button type="button" class="btn primary" data-action="csv-run" data-i18n="btn_csv">حلّل</button>
+                <button type="button" id="csvDlBtn" class="btn" data-action="csv-download" hidden data-i18n="btn_csv_dl">تنزيل النتائج (CSV)</button>
+            </div>
+            <p id="csvSummary" class="muted"></p>
+            <div class="table-wrap"><table id="csvTable" class="tbl" hidden></table></div>
+        </div>
+    </section>
+
+    <!-- ================= عن المشروع ================= -->
+    <section id="tab-about" class="panel" role="tabpanel">
+        <div class="card">
+            <h2 data-i18n="ab_how">إزاي بيشتغل</h2>
+            <ol class="list">
+                <li data-i18n="ab_s1">بيوحّد شكل النص (حروف عربية، أرقام، رموز مخفية).</li>
+                <li data-i18n="ab_s2">بيكشف 6 تكتيكات تلاعب: طلب بيانات سرية، طلب فلوس، ترهيب، إغراء، انتحال جهة رسمية، وانتحال شخص تعرفه.</li>
+                <li data-i18n="ab_s3">بيفحص كل رابط: خدعة @، دومينات مقلّدة، روابط IP، روابط مختصرة، امتدادات مشبوهة.</li>
+                <li data-i18n="ab_s4">بيجمع الأوزان في درجة من 0 لـ 100 وبيعرض كل مؤشر ووزنه.</li>
+            </ol>
+            <h3 data-i18n="ab_proto_t">بروتوكول التحقق</h3>
+            <p data-i18n="ab_proto">القواعد اتظبطت على مجموعتي التطوير بس. بعدها المحرك اتجمّد (وبصمة الكود اتسجلت)، واتكتبت مجموعة اختبار جديدة واتقاست مرة واحدة. لو حصل أي تعديل بعد كده، مجموعة الاختبار دي بتبقى مجموعة تطوير ونحتاج واحدة جديدة.</p>
+            <h3 data-i18n="ab_priv_t">الخصوصية</h3>
+            <p data-i18n="ab_priv">كل التحليل بيتم في متصفحك. مفيش نص ولا رابط ولا رقم بيخرج من جهازك.</p>
+            <h3 data-i18n="ab_lim_t">حدود الأداة</h3>
+            <p data-i18n="ab_lim">أداة توعية أولية مش حكم قانوني. الدرجة المنخفضة مش دليل إن الرسالة آمنة.</p>
+            <h3 data-i18n="ab_tips_t">نصائح ذهبية</h3>
+            <ul class="list">
+                <li data-i18n="tip1">ماتشاركش كود OTP أو الرقم السري أبداً، حتى مع "البنك".</li>
+                <li data-i18n="tip2">البنوك والمحافظ مبتطلبش بيانات كارتك برسالة.</li>
+                <li data-i18n="tip3">ماتصدّقش جايزة ماشتركتش فيها، ولا رسوم عشان تستلم فلوس.</li>
+                <li data-i18n="tip4">شوف الدومين الحقيقي قبل ما تضغط (الجزء قبل .com أو .eg مباشرةً).</li>
+                <li data-i18n="tip5">فعّل التحقق بخطوتين على كل حساباتك.</li>
+                <li data-i18n="tip6">اتصل بنفسك على الرقم الرسمي مش الرقم اللي في الرسالة.</li>
+            </ul>
+        </div>
+    </section>
+
+</main>
+
+<!-- اختصار فحص سريع من أي مكان -->
+<button type="button" id="quickScanFab" class="quick-fab" data-action="quick-scan" data-i18n="btn_quick_scan">⚡ فحص سريع</button>
+
+<div id="quickModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="card modal-card">
+        <div class="row between tight-top">
+            <h2 data-i18n="quick_title">فحص سريع</h2>
+            <button type="button" class="btn small" data-action="close-quick" data-i18n="btn_close">إغلاق</button>
+        </div>
+        <textarea id="quickInput" dir="auto" rows="4" maxlength="3000" data-i18n-ph="ph_input" placeholder="الصق النص أو الرابط هنا…"></textarea>
+        <div id="quickResult" class="quick-res" hidden></div>
+        <div class="row">
+            <button type="button" class="btn primary" data-action="quick-run" data-i18n="btn_soc">افحص</button>
+            <button type="button" class="btn" data-action="quick-open-full" data-i18n="btn_open_full">فتح التفاصيل الكاملة</button>
+        </div>
+    </div>
+</div>
+
+<footer data-i18n="footer">MEKSHAF مشروع توعوي. النتائج تقدير مبدئي وليست حكماً قانونياً.</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="dataset.js"></script>
+<script src="i18n.js"></script>
+<script src="storage.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
